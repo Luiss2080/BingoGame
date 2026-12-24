@@ -19,11 +19,11 @@
 
 Bingo Imperial es la reescritura, como monorepo TypeScript, de un sistema anterior Android + Flask. Los administradores suben PDFs con cartones;
 los vendedores los **reservan, venden o liberan** desde una PWA, y los cambios se propagan a todos por WebSocket. **No es** un sistema terminado:
-el procesamiento de PDF actual es una prueba de concepto y el repositorio no incluye pruebas automatizadas.
+el procesamiento de PDF actual es una prueba de concepto y las pruebas automatizadas cubren solo unas pocas piezas del backend.
 
 ## 🎬 Vista rápida
 
-Sin capturas: la app necesita PostgreSQL, Redis y Ghostscript/GraphicsMagick (para `pdf2pic`) y no se levantó para este README. Flujo principal según el código:
+La app necesita PostgreSQL y Redis (y Ghostscript/GraphicsMagick para `pdf2pic`). Flujo previsto según el código; el PDF se convierte a imagen, pero los cartones todavía no se crean a partir de él (ver [limitaciones](#-lo-que-todavía-no-existe)):
 
 ```text
 Admin     → sube un PDF (por partes) → la API lo encola (BullMQ) → se genera imagen de cartón
@@ -31,6 +31,35 @@ Vendedor  → lista/busca cartones → toca uno (bloqueo temporal en Redis) → 
 Todos     → ven el cambio al instante (eventos Socket.IO: reservado, vendido, liberado, bloqueado)
 Admin     → dashboard, reportes Excel/PDF, auditoría, grupos, usuarios y permisos del rol vendedor
 ```
+
+## 📱 Capturas
+
+Aplicación corrida en local con PostgreSQL y Redis. Los usuarios son ficticios y los cartones se cargaron directamente en la base como datos de ejemplo, porque el procesador de PDF todavía no los crea (ver [limitaciones](#-lo-que-todavía-no-existe)). En las tres capturas de venta y panel del administrador, las ventas se hicieron con la propia app (la del cartón 1001, desde el botón «Vender») y las imágenes salen del procesador de PDF; solo se repartieron las horas de cuatro ventas para que el gráfico tuviera varios puntos. En las demás, las imágenes y los estados de venta también son datos cargados:
+
+<table>
+  <tr>
+    <td align="center" width="50%"><a href="docs/screenshots/login-movil.png"><img src="docs/screenshots/login-movil.png" width="260" alt="Pantalla de inicio de sesión de Recorte Bingo en móvil" /></a><br /><sub>Inicio de sesión</sub></td>
+    <td align="center" width="50%"><a href="docs/screenshots/panel-vendedor-movil.png"><img src="docs/screenshots/panel-vendedor-movil.png" width="260" alt="Panel del vendedor con cartones totales, disponibles, vendidos y reservados" /></a><br /><sub>Panel del vendedor</sub></td>
+  </tr>
+  <tr>
+    <td align="center" width="50%"><a href="docs/screenshots/cartones-movil.png"><img src="docs/screenshots/cartones-movil.png" width="260" alt="Lista de cartones con filtros y estado de cada uno" /></a><br /><sub>Cartones con búsqueda, filtros y estado</sub></td>
+    <td align="center" width="50%"><a href="docs/screenshots/detalle-carton-movil.png"><img src="docs/screenshots/detalle-carton-movil.png" width="260" alt="Detalle de un cartón disponible con botones Vender, Reservar y Compartir" /></a><br /><sub>Detalle de un cartón</sub></td>
+  </tr>
+  <tr>
+    <td align="center" width="50%"><a href="docs/screenshots/cartones.png"><img src="docs/screenshots/cartones.png" width="440" alt="Lista de cartones vista en escritorio" /></a><br /><sub>La misma lista en escritorio</sub></td>
+    <td align="center" width="50%"><a href="docs/screenshots/usuarios.png"><img src="docs/screenshots/usuarios.png" width="440" alt="Lista de usuarios con rol y estado, vista del administrador" /></a><br /><sub>Administración de usuarios</sub></td>
+  </tr>
+  <tr>
+    <td align="center" width="50%"><a href="docs/screenshots/vender-carton-movil.png"><img src="docs/screenshots/vender-carton-movil.png" width="260" alt="Formulario para vender un cartón con comprador, teléfono, precio y notas" /></a><br /><sub>Formulario de venta</sub></td>
+    <td align="center" width="50%"><a href="docs/screenshots/venta-realizada-movil.png"><img src="docs/screenshots/venta-realizada-movil.png" width="260" alt="Cartón en estado vendido con su comprador y precio" /></a><br /><sub>El mismo cartón, ya vendido</sub></td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center" width="50%"><a href="docs/screenshots/panel-admin-movil.png"><img src="docs/screenshots/panel-admin-movil.png" width="260" alt="Panel del administrador con ventas por hora, totales de cartones, ingresos y éxito de PDFs" /></a><br /><sub>Panel del administrador</sub></td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center" width="50%"><a href="docs/screenshots/permisos.png"><img src="docs/screenshots/permisos.png" width="440" alt="Interruptores de permisos del rol vendedor" /></a><br /><sub>Permisos configurables del vendedor</sub></td>
+  </tr>
+</table>
 
 ## ✨ Características
 
@@ -40,7 +69,7 @@ Admin     → dashboard, reportes Excel/PDF, auditoría, grupos, usuarios y perm
 | Tiempo real | `RealtimeGateway` (Socket.IO): evento `carton:tap` con bloqueo temporal en Redis (`SET NX EX`, liberación con script Lua) y difusión de cambios de estado |
 | PDFs | Subida en partes (`subir-pdf`, `pdf-parte`, `pdf-completar`), estados de procesamiento y cola BullMQ |
 | Usuarios y grupos | Roles `admin` y `vendedor`; grupos de vendedores; CRUD de usuarios y grupos |
-| Permisos configurables | Para el rol vendedor: `subir_pdf`, `vender`, `reservar`, `liberar` (editables por el admin) |
+| Permisos configurables | Para el rol vendedor: `subir_pdf`, `vender`, `reservar`, `liberar` (editables por el admin). Cada vendedor solo libera sus propios cartones; borrar cartones es exclusivo del admin |
 | Autenticación | Login con JWT; verificación de hashes compatibles con Werkzeug (usuarios migrados de Flask) y argon2 para el resto |
 | Reportes y dashboard | Estadísticas, reporte en Excel y en PDF, gráficos (Recharts) |
 | Auditoría | Tabla `AuditLog` y pantalla de auditoría |
@@ -98,7 +127,7 @@ pnpm dev:api                         # API en http://localhost:3000 (el proxy de
 pnpm dev:web                         # PWA en http://localhost:5180
 ```
 
-> No verificado: estos comandos no se ejecutaron en esta revisión. El puerto por defecto de la API es 3000 y el proxy de Vite ahora apunta a ese mismo puerto (si arrancas la API con otro `PORT`, define `VITE_API_PORT` con el mismo valor).
+> Verificado en local, sin Docker y aplicando el SQL de las migraciones a mano: compilan `libs/common`, `backend` y `frontend`, la semilla crea el admin, la API arranca y se puede vender, reservar y procesar un PDF. El puerto por defecto de la API es 3000 y el proxy de Vite ahora apunta a ese mismo puerto (si arrancas la API con otro `PORT`, define `VITE_API_PORT` con el mismo valor).
 > La contraseña del admin viene de `ADMIN_PASSWORD` (por defecto, un valor de desarrollo): cámbiala.
 
 <details>
@@ -140,20 +169,22 @@ specs/ y spect/ y docs/ Specs 001–007, notas de arquitectura y constitución d
 
 ## 🧪 Pruebas
 
-`pnpm test` ejecuta Vitest en `backend/` (hoy solo cubre la resolución de la conexión Redis). No hay CI. La estrategia prevista está en `spect/testing.md` (documento de planificación).
+`pnpm test` ejecuta Vitest en `backend/` (hoy cubre la resolución de la conexión Redis, el guard de JWT, las estadísticas del panel y el procesador de PDF). No hay CI. La estrategia prevista está en `spect/testing.md` (documento de planificación).
 
 ## 🔒 Seguridad
 
 - Login con JWT; `JWT_SECRET` es obligatorio al arrancar.
 - Guards de JWT y de permisos por rol; permisos del vendedor configurables.
+- El grupo del vendedor se lee de la base en cada petición (nunca del cuerpo ni del token), y un usuario desactivado o eliminado deja de tener acceso a la API HTTP aunque su token siga vigente.
 - Hashes de contraseña con argon2 y compatibilidad con hashes Werkzeug de la migración.
-- Bitácora de auditoría de acciones.
+- Bitácora de auditoría de acciones; un usuario con movimientos registrados no se puede eliminar, solo desactivar.
 - Puntos débiles: `enableCors({ origin: true })` y gateway con `cors: { origin: '*' }`; sin limitador de intentos de login visible en el código; la contraseña inicial del admin tiene un valor por defecto de desarrollo.
 
 ## 🚧 Lo que todavía no existe
 
 - El procesador convierte **solo la primera página** de cada PDF ("prueba de concepto" según el propio comentario del código); el recorte y armado completo del cartón no están.
-- Cobertura de pruebas más allá de la configuración de Redis, y CI.
+- **«Regenerar imágenes» no hace nada todavía**: encola el trabajo, pero el procesador solo sabe tratar PDFs y ese trabajo falla.
+- Cobertura de pruebas más allá de las piezas indicadas en [Pruebas](#-pruebas), y CI.
 - Sin archivo de licencia.
 
 ## 📄 Licencia
