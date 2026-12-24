@@ -11,9 +11,10 @@
   <p>
     <a href="#-inicio-rápido">Inicio rápido</a> ·
     <a href="#-características">Características</a> ·
-    <a href="#-arquitectura">Arquitectura</a> ·
+    <a href="#️-arquitectura">Arquitectura</a> ·
     <a href="#-pruebas">Pruebas</a> ·
-    <a href="#-lo-que-todavía-no-existe">Limitaciones</a>
+    <a href="#-lo-que-todavía-no-existe">Limitaciones</a> ·
+    <a href="#-contribuir">Contribuir</a>
   </p>
 </div>
 
@@ -23,6 +24,38 @@ el procesamiento de PDF actual es una prueba de concepto y las pruebas automatiz
 
 ## 🎬 Vista rápida
 
+Aplicación corrida en local con PostgreSQL y Redis. Los usuarios son ficticios y los cartones se cargaron directamente en la base como datos de ejemplo, porque el procesador de PDF todavía no los crea (ver [limitaciones](#-lo-que-todavía-no-existe)). En las tres capturas de venta y panel del administrador, las ventas se hicieron con la propia app (la del cartón 1001, desde el botón «Vender») y las imágenes salen del procesador de PDF; solo se repartieron las horas de cuatro ventas para que el gráfico tuviera varios puntos. En las demás, las imágenes y los estados de venta también son datos cargados:
+
+<table>
+  <tr>
+    <td align="center" valign="top" width="100%"><a href="docs/screenshots/cartones.png"><img src="docs/screenshots/cartones.png" width="100%" alt="Lista de cartones vista en escritorio" /></a><br /><sub>La misma lista en escritorio</sub></td>
+  </tr>
+</table>
+
+<table>
+  <tr>
+    <td align="center" valign="top" width="50%"><a href="docs/screenshots/usuarios.png"><img src="docs/screenshots/usuarios.png" width="100%" alt="Lista de usuarios con rol y estado, vista del administrador" /></a><br /><sub>Administración de usuarios</sub></td>
+    <td align="center" valign="top" width="50%"><a href="docs/screenshots/permisos.png"><img src="docs/screenshots/permisos.png" width="100%" alt="Interruptores de permisos del rol vendedor" /></a><br /><sub>Permisos configurables del vendedor</sub></td>
+  </tr>
+</table>
+
+<table>
+  <tr>
+    <td align="center" valign="top" width="25%"><a href="docs/screenshots/login-movil.png"><img src="docs/screenshots/login-movil.png" width="100%" alt="Pantalla de inicio de sesión de Recorte Bingo en móvil" /></a><br /><sub>Inicio de sesión</sub></td>
+    <td align="center" valign="top" width="25%"><a href="docs/screenshots/panel-vendedor-movil.png"><img src="docs/screenshots/panel-vendedor-movil.png" width="100%" alt="Panel del vendedor con cartones totales, disponibles, vendidos y reservados" /></a><br /><sub>Panel del vendedor</sub></td>
+    <td align="center" valign="top" width="25%"><a href="docs/screenshots/cartones-movil.png"><img src="docs/screenshots/cartones-movil.png" width="100%" alt="Lista de cartones con filtros y estado de cada uno" /></a><br /><sub>Cartones con búsqueda, filtros y estado</sub></td>
+    <td align="center" valign="top" width="25%"><a href="docs/screenshots/detalle-carton-movil.png"><img src="docs/screenshots/detalle-carton-movil.png" width="100%" alt="Detalle de un cartón disponible con botones Vender, Reservar y Compartir" /></a><br /><sub>Detalle de un cartón</sub></td>
+  </tr>
+</table>
+
+<table>
+  <tr>
+    <td align="center" valign="top" width="33%"><a href="docs/screenshots/vender-carton-movil.png"><img src="docs/screenshots/vender-carton-movil.png" width="100%" alt="Formulario para vender un cartón con comprador, teléfono, precio y notas" /></a><br /><sub>Formulario de venta</sub></td>
+    <td align="center" valign="top" width="33%"><a href="docs/screenshots/venta-realizada-movil.png"><img src="docs/screenshots/venta-realizada-movil.png" width="100%" alt="Cartón en estado vendido con su comprador y precio" /></a><br /><sub>El mismo cartón, ya vendido</sub></td>
+    <td align="center" valign="top" width="33%"><a href="docs/screenshots/panel-admin-movil.png"><img src="docs/screenshots/panel-admin-movil.png" width="100%" alt="Panel del administrador con ventas por hora, totales de cartones, ingresos y éxito de PDFs" /></a><br /><sub>Panel del administrador</sub></td>
+  </tr>
+</table>
+
 La app necesita PostgreSQL y Redis (y Ghostscript/GraphicsMagick para `pdf2pic`). Flujo previsto según el código; el PDF se convierte a imagen, pero los cartones todavía no se crean a partir de él (ver [limitaciones](#-lo-que-todavía-no-existe)):
 
 ```text
@@ -31,35 +64,6 @@ Vendedor  → lista/busca cartones → toca uno (bloqueo temporal en Redis) → 
 Todos     → ven el cambio al instante (eventos Socket.IO: reservado, vendido, liberado, bloqueado)
 Admin     → dashboard, reportes Excel/PDF, auditoría, grupos, usuarios y permisos del rol vendedor
 ```
-
-## 📱 Capturas
-
-Aplicación corrida en local con PostgreSQL y Redis. Los usuarios son ficticios y los cartones se cargaron directamente en la base como datos de ejemplo, porque el procesador de PDF todavía no los crea (ver [limitaciones](#-lo-que-todavía-no-existe)). En las tres capturas de venta y panel del administrador, las ventas se hicieron con la propia app (la del cartón 1001, desde el botón «Vender») y las imágenes salen del procesador de PDF; solo se repartieron las horas de cuatro ventas para que el gráfico tuviera varios puntos. En las demás, las imágenes y los estados de venta también son datos cargados:
-
-<table>
-  <tr>
-    <td align="center" width="50%"><a href="docs/screenshots/login-movil.png"><img src="docs/screenshots/login-movil.png" width="260" alt="Pantalla de inicio de sesión de Recorte Bingo en móvil" /></a><br /><sub>Inicio de sesión</sub></td>
-    <td align="center" width="50%"><a href="docs/screenshots/panel-vendedor-movil.png"><img src="docs/screenshots/panel-vendedor-movil.png" width="260" alt="Panel del vendedor con cartones totales, disponibles, vendidos y reservados" /></a><br /><sub>Panel del vendedor</sub></td>
-  </tr>
-  <tr>
-    <td align="center" width="50%"><a href="docs/screenshots/cartones-movil.png"><img src="docs/screenshots/cartones-movil.png" width="260" alt="Lista de cartones con filtros y estado de cada uno" /></a><br /><sub>Cartones con búsqueda, filtros y estado</sub></td>
-    <td align="center" width="50%"><a href="docs/screenshots/detalle-carton-movil.png"><img src="docs/screenshots/detalle-carton-movil.png" width="260" alt="Detalle de un cartón disponible con botones Vender, Reservar y Compartir" /></a><br /><sub>Detalle de un cartón</sub></td>
-  </tr>
-  <tr>
-    <td align="center" width="50%"><a href="docs/screenshots/cartones.png"><img src="docs/screenshots/cartones.png" width="440" alt="Lista de cartones vista en escritorio" /></a><br /><sub>La misma lista en escritorio</sub></td>
-    <td align="center" width="50%"><a href="docs/screenshots/usuarios.png"><img src="docs/screenshots/usuarios.png" width="440" alt="Lista de usuarios con rol y estado, vista del administrador" /></a><br /><sub>Administración de usuarios</sub></td>
-  </tr>
-  <tr>
-    <td align="center" width="50%"><a href="docs/screenshots/vender-carton-movil.png"><img src="docs/screenshots/vender-carton-movil.png" width="260" alt="Formulario para vender un cartón con comprador, teléfono, precio y notas" /></a><br /><sub>Formulario de venta</sub></td>
-    <td align="center" width="50%"><a href="docs/screenshots/venta-realizada-movil.png"><img src="docs/screenshots/venta-realizada-movil.png" width="260" alt="Cartón en estado vendido con su comprador y precio" /></a><br /><sub>El mismo cartón, ya vendido</sub></td>
-  </tr>
-  <tr>
-    <td colspan="2" align="center" width="50%"><a href="docs/screenshots/panel-admin-movil.png"><img src="docs/screenshots/panel-admin-movil.png" width="260" alt="Panel del administrador con ventas por hora, totales de cartones, ingresos y éxito de PDFs" /></a><br /><sub>Panel del administrador</sub></td>
-  </tr>
-  <tr>
-    <td colspan="2" align="center" width="50%"><a href="docs/screenshots/permisos.png"><img src="docs/screenshots/permisos.png" width="440" alt="Interruptores de permisos del rol vendedor" /></a><br /><sub>Permisos configurables del vendedor</sub></td>
-  </tr>
-</table>
 
 ## ✨ Características
 
@@ -186,6 +190,10 @@ specs/ y spect/ y docs/ Specs 001–007, notas de arquitectura y constitución d
 - **«Regenerar imágenes» no hace nada todavía**: encola el trabajo, pero el procesador solo sabe tratar PDFs y ese trabajo falla.
 - Cobertura de pruebas más allá de las piezas indicadas en [Pruebas](#-pruebas), y CI.
 - Sin archivo de licencia.
+
+## 🤝 Contribuir
+
+¡Las contribuciones son bienvenidas! Para errores o ideas, abre un [issue](../../issues/new). Para cambios de código, haz un fork, crea una rama y envía un pull request explicando qué cambia y cómo lo probaste.
 
 ## 📄 Licencia
 
