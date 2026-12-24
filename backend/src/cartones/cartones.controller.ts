@@ -23,6 +23,7 @@ import {
 } from '@bingo/common';
 import { ZodPipe } from '../common/zod.pipe';
 import {
+  AdminOnly,
   CurrentUser,
   Public,
   RequierePermiso,
@@ -138,7 +139,12 @@ export class CartonesController {
     @CurrentUser() user: AuthUser,
   ) {
     try {
-      const carton = await this.liberarCartonUseCase.execute({ id, usuarioId: user.id });
+      const carton = await this.liberarCartonUseCase.execute({
+        id,
+        usuarioId: user.id,
+        grupoId: user.grupoId,
+        esAdmin: user.rol === 'admin',
+      });
       return carton;
     } catch (e: any) {
       throw new BadRequestException(e.message);
@@ -146,6 +152,7 @@ export class CartonesController {
   }
 
   @Delete('cartones/:id')
+  @AdminOnly()
   async eliminar(@Param('id', ParseIntPipe) id: number) {
     try {
       await this.eliminarCartonUseCase.execute({ id });

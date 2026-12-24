@@ -20,6 +20,12 @@ export class EliminarUsuarioUseCase {
       throw new Error('Usuario no encontrado');
     }
 
+    // La auditoría conserva a su autor (FK obligatoria), así que no se puede borrar
+    const movimientos = await this.prisma.auditLog.count({ where: { usuarioId: id } });
+    if (movimientos > 0) {
+      throw new Error('El usuario tiene movimientos en la auditoría: desactívalo en lugar de eliminarlo');
+    }
+
     // Los cartones/pdfs del usuario quedan sin vendedor, no se borran
     await this.prisma.$transaction([
       this.prisma.carton.updateMany({

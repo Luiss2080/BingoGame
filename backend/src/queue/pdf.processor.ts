@@ -1,10 +1,10 @@
 import { Processor, WorkerHost } from '@nestjs/bullmq';
 import { Logger } from '@nestjs/common';
 import { Job } from 'bullmq';
-import { PDF_QUEUE } from '@bingo/common';
+import { PDF_QUEUE, type ProcessPdfJob } from '@bingo/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { fromPath } from 'pdf2pic';
-import * as path from 'path';
+import { mkdir } from 'node:fs/promises';
 
 @Processor(PDF_QUEUE)
 export class PdfProcessor extends WorkerHost {
@@ -14,13 +14,13 @@ export class PdfProcessor extends WorkerHost {
     super();
   }
 
-  async process(job: Job<any, void, string>): Promise<void> {
-    this.logger.log(`Procesando trabajo ${job.id} para PDF ID: ${job.data.id} con Worker Node Nativo`);
-    const pdfPath = job.data.ruta_archivo;
+  async process(job: Job<ProcessPdfJob, void, string>): Promise<void> {
+    this.logger.log(`Procesando trabajo ${job.id} para PDF ID: ${job.data.pdfId} con Worker Node Nativo`);
+    const { pdfId, pdfPath, outputDir } = job.data;
     
     try {
       // 1. Convertir PDF a imágenes usando pdf2pic (basado en gm/ghostscript)
-      const outputDir = path.dirname(pdfPath);
+      await mkdir(outputDir, { recursive: true });
       const options = {
         density: 150,
         saveFilename: `page`,
@@ -36,7 +36,7 @@ export class PdfProcessor extends WorkerHost {
       
       // 2. Marcar como completado en DB
       await this.prisma.pdfProcesado.update({
-        where: { id: job.data.id },
+        where: { id: pdfId },
         data: { estado: 'completado' },
       });
 
@@ -44,7 +44,7 @@ export class PdfProcessor extends WorkerHost {
     } catch (e: any) {
       this.logger.error(`Error en procesamiento de PDF: ${e.message}`);
       await this.prisma.pdfProcesado.update({
-        where: { id: job.data.id },
+        where: { id: pdfId },
         data: { estado: 'error' },
       });
       throw e;
