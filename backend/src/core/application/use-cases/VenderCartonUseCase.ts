@@ -43,6 +43,7 @@ export class VenderCartonUseCase {
       throw new Error('El cartón está reservado por otro vendedor');
     }
 
+    const leido = { estado: carton.estado, vendedorId: carton.vendedorId };
     carton.marcarComoVendido(
       request.vendedorId,
       request.comprador ?? '',
@@ -50,7 +51,7 @@ export class VenderCartonUseCase {
       request.telefono
     );
 
-    const cartonGuardado = await this.cartonRepository.update(carton);
+    const cartonGuardado = await this.cartonRepository.update(carton, leido);
     
     if (this.auditLogRepository) {
       await this.auditLogRepository.save({

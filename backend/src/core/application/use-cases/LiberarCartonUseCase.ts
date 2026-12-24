@@ -33,9 +33,10 @@ export class LiberarCartonUseCase {
     }
 
     const estadoAnteriorStr = carton.estado;
+    const leido = { estado: carton.estado, vendedorId: carton.vendedorId };
     carton.liberar();
 
-    const cartonGuardado = await this.cartonRepository.update(carton);
+    const cartonGuardado = await this.cartonRepository.update(carton, leido);
     
     if (this.auditLogRepository) {
       await this.auditLogRepository.save({

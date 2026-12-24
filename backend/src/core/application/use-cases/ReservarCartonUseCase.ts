@@ -31,13 +31,14 @@ export class ReservarCartonUseCase {
       throw new Error('El cartón no está disponible para reserva');
     }
 
+    const leido = { estado: carton.estado, vendedorId: carton.vendedorId };
     carton.estado = EstadoCarton.RESERVADO;
     carton.vendedorId = request.vendedorId;
     
     // In a real application we would set a TTL in Redis or save the reserve timestamp.
     carton.fechaActualizacion = new Date();
 
-    const cartonGuardado = await this.cartonRepository.update(carton);
+    const cartonGuardado = await this.cartonRepository.update(carton, leido);
     
     if (this.auditLogRepository) {
       await this.auditLogRepository.save({
