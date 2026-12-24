@@ -98,10 +98,10 @@ export class GetDashboardStatsUseCase {
     // 4. Ventas por hora (Solo admin, últimos 7 días o todo)
     let ventasPorHora: { hora: string; cantidad: number; ingresos: number }[] = [];
     if (admin) {
-      // Usar SQLite Date functions para agrupar por hora
+      // Agrupar por hora con to_char de PostgreSQL
       const ventas = await this.prisma.$queryRaw<{ hora: string; cantidad: bigint; ingresos: number }[]>(Prisma.sql`
         SELECT 
-          strftime('%Y-%m-%d %H:00', fecha_venta) as hora,
+          to_char(fecha_venta, 'YYYY-MM-DD HH24:00') as hora,
           COUNT(*) as cantidad,
           SUM(precio) as ingresos
         FROM cartones

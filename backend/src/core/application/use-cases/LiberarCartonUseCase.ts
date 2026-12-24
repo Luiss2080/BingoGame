@@ -6,6 +6,8 @@ import { IAuditLogRepository } from '../../domain/repositories/IAuditLogReposito
 export interface LiberarCartonRequest {
   id: number;
   usuarioId: number;
+  grupoId?: number | null;
+  esAdmin?: boolean;
 }
 
 export class LiberarCartonUseCase {
@@ -19,6 +21,15 @@ export class LiberarCartonUseCase {
     const carton = await this.cartonRepository.findById(request.id);
     if (!carton) {
       throw new Error('Cartón no encontrado');
+    }
+
+    if (!request.esAdmin) {
+      if (!request.grupoId || carton.grupoId !== request.grupoId) {
+        throw new Error('El cartón no pertenece a tu grupo');
+      }
+      if (carton.vendedorId !== request.usuarioId) {
+        throw new Error('Solo puedes liberar tus propios cartones');
+      }
     }
 
     const estadoAnteriorStr = carton.estado;
