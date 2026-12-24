@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
-import { ICartonRepository } from '../../core/domain/repositories/ICartonRepository';
+import { EstadoLeido, ICartonRepository } from '../../core/domain/repositories/ICartonRepository';
 import { Carton, EstadoCarton } from '../../core/domain/entities/Carton';
 import { Carton as PrismaCarton, EstadoCarton as PrismaEstadoCarton } from '@prisma/client';
 
@@ -83,8 +83,22 @@ export class PrismaCartonRepository implements ICartonRepository {
     return this.mapToDomain(saved);
   }
 
-  async update(carton: Carton): Promise<Carton> {
+  async update(carton: Carton, leido?: EstadoLeido): Promise<Carton> {
     const data = this.mapToPrisma(carton);
+    if (leido) {
+      const [guardado] = await this.prisma.carton.updateManyAndReturn({
+        where: {
+          id: carton.id,
+          estado: leido.estado as PrismaEstadoCarton,
+          vendedorId: leido.vendedorId ?? null,
+        },
+        data,
+      });
+      if (!guardado) {
+        throw new Error('Otra persona acaba de cambiar este cartón. Recarga e inténtalo de nuevo');
+      }
+      return this.mapToDomain(guardado);
+    }
     const updated = await this.prisma.carton.update({
       where: { id: carton.id },
       data,
